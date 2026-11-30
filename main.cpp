@@ -32,21 +32,35 @@ int tickDelay = 110;
 int gameState = STATE_MENU;
 
 void initboard();
+void drawFrame();
 
-
-int main()
-{
-    cout << "Hello World";
+int main() {
+    initboard();
+    drawFrame();
 }
+
 void initboard() {
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             if (r == 0 || r == ROWS - 1 || c == 0 || c == COLS - 1) {
                 board[r][c] = '#';
-            }
-            else {
+            } else {
                 board[r][c] = ' ';
             }
         }
+    }
+}
+
+void drawFrame() {
+    cout << "Score: " << score << endl;
+    cout << "Length: " << length << endl;
+    cout << endl;
+
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            cout << board[r][c];
+        }
+
+        cout << endl;
     }
 }
