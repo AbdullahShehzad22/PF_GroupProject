@@ -31,15 +31,21 @@ int score = 0;
 int tickDelay = 110;
 int gameState = STATE_MENU;
 
-void initboard();
+void Board();
 void drawFrame();
+void Snake();
+void spawnFood();
 
 int main() {
-    initboard();
+    srand(time(0));
+
+    Board();
+    Snake();
+    spawnFood();
     drawFrame();
 }
 
-void initboard() {
+void Board() {
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             if (r == 0 || r == ROWS - 1 || c == 0 || c == COLS - 1) {
@@ -52,8 +58,22 @@ void initboard() {
 }
 
 void drawFrame() {
-    cout << "Score: " << score << endl;
-    cout << "Length: " << length << endl;
+    for (int r = 1; r < ROWS - 1; r++) {
+        for (int c = 1; c < COLS - 1; c++) {
+            board[r][c] = ' ';
+        }
+    }
+
+    board[food.row][food.col] = '*';
+
+    for (int i = 0; i < length; i++) {
+        int idx = (tailIdx + i) % MAX_SNAKE;
+        board[snake[idx].row][snake[idx].col] = 'o';
+    }
+
+    board[snake[headIdx].row][snake[headIdx].col] = 'O';
+
+    cout << "Score: " << score << " | Length: " << length << endl;
     cout << endl;
 
     for (int r = 0; r < ROWS; r++) {
@@ -63,4 +83,43 @@ void drawFrame() {
 
         cout << endl;
     }
+}
+
+void Snake() {
+    tailIdx = 0;
+    headIdx = 2;
+    length = 3;
+    currentDir = DIR_RIGHT;
+    nextDir = DIR_RIGHT;
+    score = 0;
+
+    snake[0].row = 7;
+    snake[0].col = 13;
+    snake[1].row = 7;
+    snake[1].col = 14;
+    snake[2].row = 7;
+    snake[2].col = 15;
+}
+
+void spawnFood() {
+    bool validSpot = false;
+    int r, c;
+
+    while (!validSpot) {
+        r = rand() % (ROWS - 2) + 1;
+        c = rand() % (COLS - 2) + 1;
+        validSpot = true;
+
+        for (int i = 0; i < length; i++) {
+            int idx = (tailIdx + i) % MAX_SNAKE;
+
+            if (snake[idx].row == r && snake[idx].col == c) {
+                validSpot = false;
+                break;
+            }
+        }
+    }
+
+    food.row = r;
+    food.col = c;
 }
