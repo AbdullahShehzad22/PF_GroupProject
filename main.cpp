@@ -35,6 +35,8 @@ void Board();
 void drawFrame();
 void Snake();
 void spawnFood();
+void handleInput();
+void movesnake();
 
 int main() {
     srand(time(0));
@@ -123,3 +125,53 @@ void spawnFood() {
     food.row = r;
     food.col = c;
 }
+void handleInput() {
+    if (kbhit()) {
+        char key = getch();
+
+        if (key == 'w' || key == 'W') {
+            if (currentDir != DIR_DOWN) {
+                nextDir = DIR_UP;
+            }
+        }
+        else if (key == 's' || key == 'S') {
+            if (currentDir != DIR_UP) {
+                nextDir = DIR_DOWN;
+            }
+        }
+        else if (key == 'a' || key == 'A') {
+            if (currentDir != DIR_RIGHT) {
+                nextDir = DIR_LEFT;
+            }
+        }
+        else if (key == 'd' || key == 'D') {
+            if (currentDir != DIR_LEFT) {
+                nextDir = DIR_RIGHT;
+            }
+        }
+    }
+}
+void moveSnake() {
+    currentDir = nextDir;
+
+    Point newHead = snake[headIdx];
+
+    if (currentDir == DIR_UP) {
+        newHead.row--;
+    }
+    else if (currentDir == DIR_DOWN) {
+        newHead.row++;
+    }
+    else if (currentDir == DIR_LEFT) {
+        newHead.col--;
+    }
+    else if (currentDir == DIR_RIGHT) {
+        newHead.col++;
+    }
+
+    headIdx = (headIdx + 1) % MAX_SNAKE;
+    snake[headIdx] = newHead;
+
+    tailIdx = (tailIdx + 1) % MAX_SNAKE;
+}
+
