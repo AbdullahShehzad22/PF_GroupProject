@@ -41,24 +41,121 @@ void moveSnake();
 int main() {
     srand(time(0));
 
-    Board();
-    Snake();
-    spawnFood();
-    gameState = STATE_PLAYING;
+    int choice;
+    bool running = true;
+    gameState = STATE_MENU;
 
-    while (gameState == STATE_PLAYING) {
-        handleInput();
-        moveSnake();
+    while (running == true) {
+        if (gameState == STATE_MENU) {
+            system("cls");
 
-        if (gameState == STATE_PLAYING) {
-            drawFrame();
-            Sleep(tickDelay);
+            cout << "===============================" << endl;
+            cout << "           SNAKE GAME          " << endl;
+            cout << "===============================" << endl;
+            cout << endl;
+            cout << "Controls: W/A/S/D" << endl;
+            cout << "Goal: Eat '*' to grow" << endl;
+            cout << endl;
+            cout << "1. Start Game" << endl;
+            cout << "2. Quit" << endl;
+            cout << endl;
+
+            do {
+                cout << "Choose an Option: ";
+                cin >> choice;
+
+                if (cin.fail()) {
+                    cin.clear();
+                    choice = 0;
+                }
+                cin.ignore(1000, '\n');
+
+                switch (choice) {
+                    case 1: {
+                        Board();
+                        Snake();
+                        spawnFood();
+                        system("cls");
+                        gameState = STATE_PLAYING;
+                        break;
+                    }
+
+                    case 2: {
+                        cout << "===== EXITING =====" << endl;
+                        running = false;
+                        break;
+                    }
+
+                    default: {
+                        cout << "Invalid Choice! Please try again" << endl;
+                    }
+                }
+            } while (choice != 1 && choice != 2);
+
+        } else if (gameState == STATE_PLAYING) {
+            while (gameState == STATE_PLAYING) {
+                handleInput();
+                moveSnake();
+
+                if (gameState == STATE_PLAYING) {
+                    drawFrame();
+                    Sleep(tickDelay);
+                }
+            }
+        } else if (gameState == STATE_GAME_OVER) {
+            system("cls");
+
+            cout << "===============================" << endl;
+            cout << "           GAME OVER          " << endl;
+            cout << "===============================" << endl;
+            cout << endl;
+            cout << "===== GAME OVER =====" << endl;
+            cout << "Final Score: " << score << " | Final Length: " << length << endl;
+            cout << "--------------------------------------------------" << endl;
+            cout << endl;
+            cout << "1. Start Game" << endl;
+            cout << "2. Main Menu" << endl;
+            cout << "3. Quit" << endl;
+            cout << endl;
+
+            do {
+                cout << "Choose an Option: ";
+                cin >> choice;
+
+                if (cin.fail()) {
+                    cin.clear();
+                    choice = 0;
+                }
+                cin.ignore(1000, '\n');
+
+                switch (choice) {
+                    case 1: {
+                        Board();
+                        Snake();
+                        spawnFood();
+                        system("cls");
+                        gameState = STATE_PLAYING;
+                        break;
+                    }
+
+                    case 2: {
+                        gameState = STATE_MENU;
+                        break;
+                    }
+
+                    case 3: {
+                        cout << "===== EXITING =====" << endl;
+                        running = false;
+                        break;
+                    }
+
+                    default: {
+                        cout << "Invalid Choice! Please try again" << endl;
+                    }
+                }
+            } while (choice < 1 || choice > 3);
         }
     }
-
-    cout << endl;
-    cout << "===== GAME OVER =====" << endl;
-    cout << "Final Score: " << score << " | Final Length: " << length << endl;
 }
 
 void Board() {
