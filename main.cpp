@@ -36,7 +36,7 @@ void drawFrame();
 void Snake();
 void spawnFood();
 void handleInput();
-void movesnake();
+void moveSnake();
 
 int main() {
     srand(time(0));
@@ -44,7 +44,21 @@ int main() {
     Board();
     Snake();
     spawnFood();
-    drawFrame();
+    gameState = STATE_PLAYING;
+
+    while (gameState == STATE_PLAYING) {
+        handleInput();
+        moveSnake();
+
+        if (gameState == STATE_PLAYING) {
+            drawFrame();
+            Sleep(tickDelay);
+        }
+    }
+
+    cout << endl;
+    cout << "===== GAME OVER =====" << endl;
+    cout << "Final Score: " << score << " | Final Length: " << length << endl;
 }
 
 void Board() {
@@ -60,6 +74,9 @@ void Board() {
 }
 
 void drawFrame() {
+    COORD cursorPos = {0, 0};
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), cursorPos);
+
     for (int r = 1; r < ROWS - 1; r++) {
         for (int c = 1; c < COLS - 1; c++) {
             board[r][c] = ' ';
@@ -169,9 +186,35 @@ void moveSnake() {
         newHead.col++;
     }
 
+    if (newHead.row <= 0 || newHead.row >= ROWS - 1 || newHead.col <= 0 || newHead.col >= COLS - 1) {
+        gameState = STATE_GAME_OVER;
+        return;
+    }
+
+    bool ateFood = (newHead.row == food.row && newHead.col == food.col);
+
+    int startCheck = 1;
+    if (ateFood == true) {
+        startCheck = 0;
+    }
+
+    for (int i = startCheck; i < length; i++) {
+        int idx = (tailIdx + i) % MAX_SNAKE;
+        if (snake[idx].row == newHead.row && snake[idx].col == newHead.col) {
+            gameState = STATE_GAME_OVER;
+            return;
+        }
+    }
+
     headIdx = (headIdx + 1) % MAX_SNAKE;
     snake[headIdx] = newHead;
 
-    tailIdx = (tailIdx + 1) % MAX_SNAKE;
+    if (ateFood) {
+        score += 10;
+        length++;
+        spawnFood();
+    } else {
+        tailIdx = (tailIdx + 1) % MAX_SNAKE;
+    }
 }
 
