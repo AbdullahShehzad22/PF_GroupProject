@@ -28,8 +28,13 @@ int nextDir = DIR_RIGHT;
 
 Point food;
 int score = 0;
-int tickDelay = 110;
+int Delay = 110;
 int gameState = STATE_MENU;
+
+Point specialFood;
+bool specialActive = false; // state of the special food
+int specialTimer = 0; // Time it takes for the food to appear
+int foodEaten = 0; // count eaten food
 
 void Board();
 void drawFrame();
@@ -37,6 +42,7 @@ void Snake();
 void spawnFood();
 void handleInput();
 void moveSnake();
+void spawnSpecialFood();
 
 int main() {
     srand(time(0));
@@ -99,7 +105,7 @@ int main() {
 
                 if (gameState == STATE_PLAYING) {
                     drawFrame();
-                    Sleep(tickDelay);
+                    Sleep(Delay);
                 }
             }
         } else if (gameState == STATE_GAME_OVER) {
@@ -182,6 +188,10 @@ void drawFrame() {
 
     board[food.row][food.col] = '*';
 
+    if (specialActive == true) {
+        board[specialFood.row][specialFood.col] = '$';
+    }
+
     for (int i = 0; i < length; i++) {
         int idx = (tailIdx + i) % MAX_SNAKE;
         board[snake[idx].row][snake[idx].col] = 'o';
@@ -189,7 +199,13 @@ void drawFrame() {
 
     board[snake[headIdx].row][snake[headIdx].col] = 'O';
 
-    cout << "Score: " << score << " | Length: " << length << endl;
+    cout << "Score: " << score << " | Length: " << length << " | Speed: " << (1000 / Delay) << " move/s";
+
+    if (specialActive == true) {
+        cout << " | Bonus ($): " << specialTimer << "   ";
+    } else {
+        cout << "                  ";
+    }
     cout << endl;
 
     for (int r = 0; r < ROWS; r++) {
@@ -208,6 +224,10 @@ void Snake() {
     currentDir = DIR_RIGHT;
     nextDir = DIR_RIGHT;
     score = 0;
+    foodEaten = 0;
+    Delay = 110;
+    specialActive = false;
+    specialTimer = 0;
 
     snake[0].row = 7;
     snake[0].col = 13;
@@ -242,6 +262,21 @@ void spawnFood() {
 void handleInput() {
     if (kbhit()) {
         char key = getch();
+
+        if (key == 'p' || key == 'P') {
+            COORD pausePos = {0, 1};
+            SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pausePos);
+            cout << "[PAUSED - Press P to resume]";
+
+            while (true) {
+                char resumeKey = getch();
+                if (resumeKey == 'p' || resumeKey == 'P') {
+                    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pausePos);
+                    cout << "                            ";
+                    break;
+                }
+            }
+        }
 
         if (key == 'w' || key == 'W') {
             if (currentDir != DIR_DOWN) {
@@ -288,10 +323,12 @@ void moveSnake() {
         return;
     }
 
-    bool ateFood = (newHead.row == food.row && newHead.col == food.col);
+    // Col and Rows of the head and food should be equal
+    bool ateRegular = (newHead.row == food.row && newHead.col == food.col);
+    bool ateSpecial = (specialActive && newHead.row == specialFood.row && newHead.col == specialFood.col);
 
     int startCheck = 1;
-    if (ateFood == true) {
+    if (ateRegular == true || ateSpecial == true) {
         startCheck = 0;
     }
 
@@ -306,12 +343,64 @@ void moveSnake() {
     headIdx = (headIdx + 1) % MAX_SNAKE;
     snake[headIdx] = newHead;
 
-    if (ateFood) {
+    if (ateRegular) {
         score += 10;
         length++;
+        foodEaten++;
         spawnFood();
+
+        if (foodEaten % 5 == 0 && Delay > 40) {
+            Delay -= 15;
+        }
+
+        if (foodEaten % 4 == 0 && !specialActive) {
+            spawnSpecialFood();
+        }
+    } else if (ateSpecial == true) {
+        score += 50;
+        length++;
+        specialActive = false;
+        specialTimer = 0;
+
     } else {
         tailIdx = (tailIdx + 1) % MAX_SNAKE;
     }
+
+    if (specialActive == true) {
+        specialTimer--;
+        if (specialActive <= 0) {
+            specialActive = false;
+        }
+    }
 }
 
+void spawnSpecialFood() {
+    bool validSpot = false;
+    int r, c;
+
+    while (!validSpot) {
+        r = rand() % (ROWS - 2) + 1;
+        c = rand() % (COLS - 2) + 1;
+        validSpot = true;
+
+        // Check that it not spawns on regular food
+        if (r == food.row && c == food.col) {
+            validSpot = false;
+        }
+
+
+        for (int i = 0; i < length; i++) {
+            int idx = (tailIdx + i) % MAX_SNAKE;
+
+            if (snake[idx].row == r && snake[idx].col == c) {
+                validSpot = false;
+                break;
+            }
+        }
+    }
+
+    specialFood.row = r;
+    specialFood.col = c;
+    specialActive = true;
+    specialTimer = 30;
+}
