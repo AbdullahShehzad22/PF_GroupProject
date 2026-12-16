@@ -54,6 +54,13 @@ bool loadLevel(string filename);
 int main() {
     srand(time(0));
 
+    int highScore = 0;
+
+    ifstream inFile;
+    inFile.open("highScore.txt");
+    inFile >> highScore;
+    inFile.close();
+
     int choice;
     bool running = true;
     gameState = STATE_MENU;
@@ -65,6 +72,7 @@ int main() {
             cout << "===============================" << endl;
             cout << "           SNAKE GAME          " << endl;
             cout << "===============================" << endl;
+            cout << "   High Score: " << highScore << endl;
             cout << endl;
             cout << "Controls: W/A/S/D" << endl;
             cout << "Goal: Eat '*' to grow" << endl;
@@ -132,6 +140,16 @@ int main() {
             cout << endl;
             cout << "===== GAME OVER =====" << endl;
             cout << "Final Score: " << score << " | Final Length: " << length << endl;
+
+            if (score > highScore) {
+                highScore = score;
+                ofstream outFile;
+                outFile.open("highScore.txt");
+                outFile << highScore;
+                outFile.close();
+                cout << "NEW HIGH SCORE" << endl;
+            }
+
             cout << "--------------------------------------------------" << endl;
             cout << endl;
             cout << "1. Start Game" << endl;
