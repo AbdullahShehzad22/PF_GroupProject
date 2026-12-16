@@ -74,8 +74,8 @@ int main() {
             cout << "===============================" << endl;
             cout << "   High Score: " << highScore << endl;
             cout << endl;
-            cout << "Controls: W/A/S/D" << endl;
-            cout << "Goal: Eat '*' to grow" << endl;
+            cout << "Controls: W/A/S/D | P: Pause"  << endl;
+            cout << "Goal: Eat '*' to grow | '$' (+50)"  << endl;
             cout << endl;
             cout << "1. Start Game" << endl;
             cout << "2. Quit" << endl;
