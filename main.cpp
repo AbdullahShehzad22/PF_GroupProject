@@ -3,6 +3,8 @@
 #include <windows.h>
 #include <ctime>
 #include <cstdlib>
+#include <fstream>
+#include <string>
 using namespace std;
 
 const int ROWS = 15;
@@ -17,6 +19,10 @@ struct Point {
 };
 
 char board[ROWS][COLS];
+char levelMap[ROWS][COLS];
+int currentLevel = 1;
+int startRow = 7;
+int startCol = 15;
 
 Point snake[MAX_SNAKE];
 int tailIdx = 0;
@@ -43,6 +49,7 @@ void spawnFood();
 void handleInput();
 void moveSnake();
 void spawnSpecialFood();
+bool loadLevel(string filename);
 
 int main() {
     srand(time(0));
@@ -78,7 +85,15 @@ int main() {
 
                 switch (choice) {
                     case 1: {
-                        Board();
+                        currentLevel = 1;
+                        score = 0;
+                        foodEaten = 0;
+                        Delay = 110;
+
+                        if (!loadLevel("level1.txt")) {
+                            Board();
+                        }
+
                         Snake();
                         spawnFood();
                         system("cls");
@@ -136,7 +151,15 @@ int main() {
 
                 switch (choice) {
                     case 1: {
-                        Board();
+                        currentLevel = 1;
+                        score = 0;
+                        foodEaten = 0;
+                        Delay = 110;
+
+                        if (!loadLevel("level1.txt")) {
+                            Board();
+                        }
+
                         Snake();
                         spawnFood();
                         system("cls");
@@ -168,21 +191,25 @@ void Board() {
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             if (r == 0 || r == ROWS - 1 || c == 0 || c == COLS - 1) {
-                board[r][c] = '#';
+                levelMap[r][c] = '#';
             } else {
-                board[r][c] = ' ';
+                levelMap[r][c] = ' ';
             }
         }
     }
+
+    //Default starting position
+    startRow = 7;
+    startCol = 15;
 }
 
 void drawFrame() {
     COORD cursorPos = {0, 0};
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), cursorPos);
 
-    for (int r = 1; r < ROWS - 1; r++) {
-        for (int c = 1; c < COLS - 1; c++) {
-            board[r][c] = ' ';
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            board[r][c] = levelMap[r][c];
         }
     }
 
@@ -199,14 +226,14 @@ void drawFrame() {
 
     board[snake[headIdx].row][snake[headIdx].col] = 'O';
 
-    cout << "Score: " << score << " | Length: " << length << " | Speed: " << (1000 / Delay) << " move/s";
+    cout << "Lvl: " << currentLevel << " | Score: " << score << " | Length: " << length << " | Speed: " << (1000 / Delay) << " move/s";
 
     if (specialActive == true) {
         cout << " | Bonus ($): " << specialTimer << "   ";
     } else {
         cout << "                  ";
     }
-    cout << endl;
+    cout << endl << endl;
 
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
@@ -223,18 +250,15 @@ void Snake() {
     length = 3;
     currentDir = DIR_RIGHT;
     nextDir = DIR_RIGHT;
-    score = 0;
-    foodEaten = 0;
-    Delay = 110;
     specialActive = false;
     specialTimer = 0;
 
-    snake[0].row = 7;
-    snake[0].col = 13;
-    snake[1].row = 7;
-    snake[1].col = 14;
-    snake[2].row = 7;
-    snake[2].col = 15;
+    snake[0].row = startRow;
+    snake[0].col = startCol - 2;
+    snake[1].row = startRow;
+    snake[1].col = startCol - 1;
+    snake[2].row = startRow;
+    snake[2].col = startCol;
 }
 
 void spawnFood() {
@@ -245,6 +269,12 @@ void spawnFood() {
         r = rand() % (ROWS - 2) + 1;
         c = rand() % (COLS - 2) + 1;
         validSpot = true;
+
+        // Reject if this spot has a wall or obstacle
+        if (levelMap[r][c] != ' ') {
+            validSpot = false;
+            continue;
+        }
 
         for (int i = 0; i < length; i++) {
             int idx = (tailIdx + i) % MAX_SNAKE;
@@ -318,7 +348,7 @@ void moveSnake() {
         newHead.col++;
     }
 
-    if (newHead.row <= 0 || newHead.row >= ROWS - 1 || newHead.col <= 0 || newHead.col >= COLS - 1) {
+    if (newHead.row <= 0 || newHead.row >= ROWS - 1 || newHead.col <= 0 || newHead.col >= COLS - 1 || levelMap[newHead.row][newHead.col] == '#') {
         gameState = STATE_GAME_OVER;
         return;
     }
@@ -368,9 +398,25 @@ void moveSnake() {
 
     if (specialActive == true) {
         specialTimer--;
-        if (specialActive <= 0) {
+        if (specialTimer <= 0) {
             specialActive = false;
         }
+    }
+
+    if (currentLevel < 3 && score >= currentLevel * 100) {
+        currentLevel++;
+
+        string nextFile;
+
+        nextFile = "level" + to_string(currentLevel) + ".txt";
+
+        if (!loadLevel(nextFile)) {
+            Board();
+        }
+
+        Snake();
+        spawnFood();
+        system("cls");
     }
 }
 
@@ -383,12 +429,18 @@ void spawnSpecialFood() {
         c = rand() % (COLS - 2) + 1;
         validSpot = true;
 
+        // Check that it not spawns on a wall or obstacle
+        if (levelMap[r][c] != ' ') {
+            validSpot = false;
+            continue;
+        }
+
         // Check that it not spawns on regular food
         if (r == food.row && c == food.col) {
             validSpot = false;
         }
 
-
+        // Check that it not spawns on the snake body
         for (int i = 0; i < length; i++) {
             int idx = (tailIdx + i) % MAX_SNAKE;
 
@@ -403,4 +455,58 @@ void spawnSpecialFood() {
     specialFood.col = c;
     specialActive = true;
     specialTimer = 30;
+}
+
+bool loadLevel(string filename) {
+    ifstream file;
+    file.open(filename);
+
+    if (!file.is_open()) {
+        return false;
+    }
+
+    string line;
+    int rowCount = 0; //Correct num of rows
+    int startCount = 0; //Checks if O (starting position) is present
+    int freeCells = 0; //counts the number of free spaces in grid
+
+    while (getline(file, line)) {
+
+        // Validation for the Grid Size
+        if (line.length() != COLS || rowCount >= ROWS) {
+            file.close();
+            return false;
+        }
+
+        for (int c = 0; c < COLS; c++) {
+            char ch = line[c];
+
+            if (ch == '#') {
+                levelMap[rowCount][c] = '#';
+            } else if (ch == ' ') {
+                levelMap[rowCount][c] = ' ';
+                freeCells++;
+            } else if (ch == 'O') {
+                levelMap[rowCount][c] = ' ';
+                startRow = rowCount;
+                startCol = c;
+                startCount++;
+                freeCells++;
+            } else {
+                file.close();
+                return false;
+            }
+        }
+
+        rowCount++;
+    }
+
+    file.close();
+
+    // Validation to see the level is playable
+    if (rowCount != ROWS || startCount != 1 || freeCells < 20) {
+        return false;
+    }
+
+    return true;
 }
