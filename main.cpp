@@ -311,11 +311,13 @@ void handleInput() {
     if (kbhit()) {
         char key = getch();
 
+        // Pausing mechanism
         if (key == 'p' || key == 'P') {
             COORD pausePos = {0, 1};
             SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pausePos);
             cout << "[PAUSED - Press P to resume]";
 
+            //Resuming mechanism
             while (true) {
                 char resumeKey = getch();
                 if (resumeKey == 'p' || resumeKey == 'P') {
@@ -397,10 +399,12 @@ void moveSnake() {
         foodEaten++;
         spawnFood();
 
+        //Speed increase
         if (foodEaten % 5 == 0 && Delay > 40) {
             Delay -= 15;
         }
 
+        //Swapping special food
         if (foodEaten % 4 == 0 && !specialActive) {
             spawnSpecialFood();
         }
@@ -421,6 +425,7 @@ void moveSnake() {
         }
     }
 
+    //Progress Levels when hitting every 100 points
     if (currentLevel < 3 && score >= currentLevel * 100) {
         currentLevel++;
 
